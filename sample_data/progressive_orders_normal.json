@@ -1,0 +1,80 @@
+[
+  {
+    "order_id": "RX-20261201-001",
+    "optician_id": "OPT-SH-12",
+    "material": "1.67_MR7",
+    "sphere_d": -3.5,
+    "cylinder_d": -1.25,
+    "add_power_d": 1.75,
+    "corridor_mm": 13,
+    "pd_mm": 31.5,
+    "request_ts": 1765000100,
+    "logits": [1.2, 2.4, 0.3],
+    "label": 1
+  },
+  {
+    "order_id": "RX-20261201-002",
+    "optician_id": "OPT-SH-07",
+    "material": "CR-39",
+    "sphere_d": -1.75,
+    "cylinder_d": -0.5,
+    "add_power_d": 1.25,
+    "corridor_mm": 15,
+    "pd_mm": 32.0,
+    "request_ts": 1765000200,
+    "logits": [2.1, 0.8, 0.1],
+    "label": 0
+  },
+  {
+    "order_id": "RX-20261201-003",
+    "optician_id": "OPT-BJ-19",
+    "material": "1.74_MR174",
+    "sphere_d": -6.25,
+    "cylinder_d": -1.75,
+    "add_power_d": 2.25,
+    "corridor_mm": 11,
+    "pd_mm": 30.0,
+    "request_ts": 1765000300,
+    "logits": [0.4, 1.9, 1.1],
+    "label": 1
+  },
+  {
+    "order_id": "RX-20261201-004",
+    "optician_id": "OPT-GZ-04",
+    "material": "1.60_MR8",
+    "sphere_d": -2.0,
+    "cylinder_d": -0.75,
+    "add_power_d": 1.5,
+    "corridor_mm": 13,
+    "pd_mm": 33.0,
+    "request_ts": 1765000400,
+    "logits": [1.8, 1.5, -0.2],
+    "label": 1
+  },
+  {
+    "order_id": "RX-20261201-005",
+    "optician_id": "OPT-CD-08",
+    "material": "POLYCARB",
+    "sphere_d": -0.75,
+    "cylinder_d": -0.25,
+    "add_power_d": 1.0,
+    "corridor_mm": 15,
+    "pd_mm": 32.5,
+    "request_ts": 1765000500,
+    "logits": [0.9, 1.4, 0.4],
+    "label": 0
+  },
+  {
+    "order_id": "RX-20261201-006",
+    "optician_id": "OPT-HZ-15",
+    "material": "1.67_MR7",
+    "sphere_d": -4.25,
+    "cylinder_d": -1.0,
+    "add_power_d": 2.5,
+    "corridor_mm": 11,
+    "pd_mm": 29.5,
+    "request_ts": 1765000600,
+    "logits": [0.2, 2.3, 0.9],
+    "label": 1
+  }
+]

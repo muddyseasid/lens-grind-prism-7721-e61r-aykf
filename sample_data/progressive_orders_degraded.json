@@ -1,0 +1,41 @@
+[
+  {
+    "order_id": "RX-DEGRADED-901",
+    "optician_id": "OPT-EXTREME-01",
+    "material": "1.74_MR174",
+    "sphere_d": -28.0,
+    "cylinder_d": -9.5,
+    "add_power_d": 5.5,
+    "corridor_mm": 11,
+    "pd_mm": 18.0,
+    "request_ts": 1765001000,
+    "logits": [480.0, -490.0, 120.0],
+    "label": 0
+  },
+  {
+    "order_id": "RX-DEGRADED-902",
+    "optician_id": "OPT-EXTREME-02",
+    "material": "1.67_MR7",
+    "sphere_d": 16.5,
+    "cylinder_d": -7.0,
+    "add_power_d": 4.25,
+    "corridor_mm": 13,
+    "pd_mm": 44.5,
+    "request_ts": 1765001100,
+    "logits": [-500.0, -495.0, -498.0],
+    "label": 0
+  },
+  {
+    "order_id": "RX-DEGRADED-903",
+    "optician_id": "OPT-ZERO-VAR",
+    "material": "CR-39",
+    "sphere_d": -2.5,
+    "cylinder_d": -0.5,
+    "add_power_d": 1.75,
+    "corridor_mm": 13,
+    "pd_mm": 31.0,
+    "request_ts": 1765001200,
+    "logits": [12.0, -8.0, -10.0],
+    "label": 0
+  }
+]

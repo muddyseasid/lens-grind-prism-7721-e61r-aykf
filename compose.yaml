@@ -1,0 +1,16 @@
+services:
+  lens-grind-ab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "20221:8000"
+    environment:
+      LENS_GRIND_DB: /tmp/lens_grind_ab.sqlite
+      LENS_GRIND_POLICY: /app/configs/edger_policy.json
+      LENS_GRIND_SEED: /app/configs/edger_seed.json
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

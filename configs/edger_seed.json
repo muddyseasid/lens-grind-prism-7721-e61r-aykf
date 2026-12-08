@@ -1,0 +1,47 @@
+{
+  "edition_id": "edger_rollout_202612",
+  "revision": 1,
+  "effective_from": 1764547200,
+  "effective_until": 1767225600,
+  "salt": "progressive_optical_center_salt_v3",
+  "layers": [
+    {
+      "layer_id": "wheel_rough_grind_domain",
+      "domain_rank": 1,
+      "traffic_ratio": {"control": 0.5, "diamond_fine_v2": 0.5},
+      "mutex_group": "axis_spindle_exclusive"
+    },
+    {
+      "layer_id": "polish_bevel_domain",
+      "domain_rank": 2,
+      "traffic_ratio": {"control": 0.6, "cerium_adaptive_v2": 0.4},
+      "mutex_group": "axis_spindle_exclusive"
+    }
+  ],
+  "mutex_rules": [
+    {
+      "rule_id": "R_HIGH_INDEX_STRICT",
+      "tier_rank": 1,
+      "priority_weight": 95,
+      "target_layer": "wheel_rough_grind_domain",
+      "blocked_arms": ["cerium_adaptive_v2"],
+      "materials": ["1.74_MR174", "1.67_MR7"]
+    },
+    {
+      "rule_id": "R_SHORT_CORRIDOR_POLISH",
+      "tier_rank": 2,
+      "priority_weight": 80,
+      "target_layer": "polish_bevel_domain",
+      "blocked_arms": ["diamond_fine_v2"],
+      "corridors": [11]
+    },
+    {
+      "rule_id": "R_PRISM_SAFETY_CAP",
+      "tier_rank": 0,
+      "priority_weight": 100,
+      "target_layer": "wheel_rough_grind_domain",
+      "blocked_arms": [],
+      "min_add_power": 2.5
+    }
+  ]
+}

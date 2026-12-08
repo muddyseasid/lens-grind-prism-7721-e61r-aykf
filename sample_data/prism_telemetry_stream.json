@@ -1,0 +1,31 @@
+{
+  "arm_counts": {
+    "control": 502,
+    "diamond_fine_v2": 498
+  },
+  "expected_ratios": {
+    "control": 0.5,
+    "diamond_fine_v2": 0.5
+  },
+  "high_offset_micron_stream": [
+    100000.001, 100000.002, 100000.003, 100000.001, 100000.004,
+    100000.002, 100000.003, 100000.005, 100000.001, 100000.002
+  ],
+  "constant_zero_var_stream": [
+    250.0, 250.0, 250.0, 250.0, 250.0, 250.0
+  ],
+  "breaker_telemetry": [
+    {"order_id": "RX-B01", "arm": "diamond_fine_v2", "prism_delta": 0.31, "decentration_mm": 1.72},
+    {"order_id": "RX-B02", "arm": "diamond_fine_v2", "prism_delta": 0.29, "decentration_mm": 1.65},
+    {"order_id": "RX-B03", "arm": "diamond_fine_v2", "prism_delta": 0.08, "decentration_mm": 0.45},
+    {"order_id": "RX-B04", "arm": "diamond_fine_v2", "prism_delta": 0.34, "decentration_mm": 1.81},
+    {"order_id": "RX-B05", "arm": "diamond_fine_v2", "prism_delta": 0.12, "decentration_mm": 0.62},
+    {"order_id": "RX-B06", "arm": "diamond_fine_v2", "prism_delta": 0.27, "decentration_mm": 1.54},
+    {"order_id": "RX-B07", "arm": "diamond_fine_v2", "prism_delta": 0.10, "decentration_mm": 0.55},
+    {"order_id": "RX-B08", "arm": "diamond_fine_v2", "prism_delta": 0.09, "decentration_mm": 0.48},
+    {"order_id": "RX-B09", "arm": "diamond_fine_v2", "prism_delta": 0.11, "decentration_mm": 0.50},
+    {"order_id": "RX-B10", "arm": "diamond_fine_v2", "prism_delta": 0.07, "decentration_mm": 0.39},
+    {"order_id": "RX-B11", "arm": "diamond_fine_v2", "prism_delta": 0.06, "decentration_mm": 0.31},
+    {"order_id": "RX-B12", "arm": "diamond_fine_v2", "prism_delta": 0.08, "decentration_mm": 0.42}
+  ]
+}

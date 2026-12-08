@@ -1,0 +1,26 @@
+{
+  "policy_id": "optical_edger_v3",
+  "code_version": "1.0.0",
+  "total_slots": 10000,
+  "srm_alpha": 0.001,
+  "variance_eps": 1e-9,
+  "prism_tolerance_delta": 0.25,
+  "decentration_limit_mm": 1.5,
+  "min_breaker_samples": 12,
+  "max_prism_breach_rate": 0.06,
+  "ood_energy_threshold": -1.35,
+  "calibration_temperature": 1.45,
+  "baseline_recipe_id": "wheel_cn_diamond_safe_v1",
+  "supported_materials": ["CR-39", "1.60_MR8", "1.67_MR7", "1.74_MR174", "POLYCARB"],
+  "corridor_lengths_mm": [11, 13, 15],
+  "centroid_stats": {
+    "sphere_mean": -2.75,
+    "sphere_std": 2.25,
+    "cylinder_mean": -0.85,
+    "cylinder_std": 0.75,
+    "add_power_mean": 1.75,
+    "add_power_std": 0.65,
+    "pd_mm_mean": 31.5,
+    "pd_mm_std": 2.4
+  }
+}
