@@ -14,6 +14,12 @@ from lens_grind_ab.diopter_srm_probe.service import detect_sample_ratio_mismatch
 from lens_grind_ab.lens_exp_registry.contracts import EditionSpec
 from lens_grind_ab.pipeline import OpticalDispatchEngine, default_project_root, load_json_file
 from lens_grind_ab.prism_fault_breaker.contracts import PrismTelemetrySample
+from lens_grind_ab.prism_fault_breaker.replay_benchmark import (
+    run_replay_benchmark,
+    synthesize_net_readings,
+)
+from lens_grind_ab.prism_fault_breaker.robust_contracts import RobustBreakerConfig
+from lens_grind_ab.prism_fault_breaker.robust_service import replay_telemetry_stream
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -51,6 +57,20 @@ def build_parser() -> argparse.ArgumentParser:
     brk_p.add_argument("--telemetry-json", default=None)
     brk_p.add_argument("--layer-id", default="wheel_rough_grind_domain")
     brk_p.add_argument("--arm", default="diamond_fine_v2")
+
+    replay_p = sub.add_parser(
+        "fault-replay",
+        help="Spike-resistant single-scan replay of multi-arm inspection telemetry",
+    )
+    replay_p.add_argument("--telemetry-json", default=None)
+    replay_p.add_argument("--layer-id", default="wheel_rough_grind_domain")
+
+    bench_p = sub.add_parser(
+        "bench",
+        help="Single-core 10k net-reading benchmark vs. the current breaker",
+    )
+    bench_p.add_argument("--count", type=int, default=10_000)
+    bench_p.add_argument("--runs", type=int, default=7)
     return parser
 
 
@@ -106,6 +126,37 @@ def main(argv: Sequence[str] | None = None) -> int:
             config_hash=config_hash,
         )
         result = decision.to_dict()
+    elif args.command == "fault-replay":
+        t_path = Path(
+            args.telemetry_json
+            or default_project_root() / "sample_data" / "prism_telemetry_stream.json"
+        )
+        telemetry = load_json_file(t_path)
+        _, config_hash = engine.ensure_seed_edition()
+        samples = [PrismTelemetrySample.from_dict(x) for x in telemetry["breaker_telemetry"]]
+        verdicts = replay_telemetry_stream(
+            samples=samples,
+            layer_id=args.layer_id,
+            config_hash=config_hash,
+            config=RobustBreakerConfig.from_policy(engine.policy),
+        )
+        result = {
+            arm: verdict.to_dict()
+            for arm, verdict in sorted(verdicts.items())
+        }
+    elif args.command == "bench":
+        samples = synthesize_net_readings(count=args.count)
+        report = run_replay_benchmark(samples, runs=args.runs)
+        result = {
+            "runs": report["runs"],
+            "total_readings": report["total_readings"],
+            "legacy": report["legacy"].to_dict(),
+            "robust": report["robust"].to_dict(),
+            "throughput_speedup": report["throughput_speedup"],
+            "p95_latency_ratio": report["p95_latency_ratio"],
+            "peak_memory_ratio": report["peak_memory_ratio"],
+            "performance_accepted": report["performance_accepted"],
+        }
     else:
         parser.error(f"Unknown command: {args.command}")
         return 2

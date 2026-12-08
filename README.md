@@ -14,6 +14,10 @@ PYTHONPATH=src python3 -m unittest discover -s tests -p "test_*.py" -v
 PYTHONPATH=src python3 -m lens_grind_ab.cli demo
 PYTHONPATH=src python3 -m lens_grind_ab.cli degraded
 
+# 抗尖峰质检回放（多 arm 隔离，空批次显式回执）与单核万条净读数性能基准
+PYTHONPATH=src python3 -m lens_grind_ab.cli fault-replay
+PYTHONPATH=src python3 -m lens_grind_ab.cli bench --count 10000 --runs 9
+
 # 启动 HTTP 诊断与分流服务（映射宿主机 20221 端口）
 PYTHONPATH=src python3 -m lens_grind_ab.server --host 0.0.0.0 --port 8000
 ```
@@ -31,7 +35,7 @@ curl -s http://127.0.0.1:20221/routes
 - `edger_req_router`: 渐进镜片处方标准化与确定性 SHA-256 盐值分桶路由
 - `axis_mutex_matrix`: 互斥实验域优先级仲裁与半开生效时间窗冲突核验
 - `diopter_srm_probe`: 样本比例失衡 (SRM) 卡方探针与 Welford 单趟在线方差归约
-- `prism_fault_breaker`: 光心偏移与棱镜超差自动熔断与乐观锁安全回切门控
+- `prism_fault_breaker`: 光心偏移与棱镜超差自动熔断与乐观锁安全回切门控；`RobustPrismFaultBreaker` 以中位数/MAD 稳健 z 隔离焦度计尖峰、以定长磨损窗口识别砂轮渐磨，单趟有界内存回放且按 arm 隔离坏探头
 - `rx_uplift_eval`: 平移 LogSumExp 增益打分、温度缩放概率校准与自由能 OOD 拒识
 - `lens_exp_registry`: SQLite WAL 持久化实验版号台账与 `config_hash` 级联失效广播
 - `edger_ab_ledger`: 分流裁决回执、熔断凭证与基于代码版号/配置哈希的缓存账本

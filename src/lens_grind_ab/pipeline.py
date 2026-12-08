@@ -20,6 +20,11 @@ from lens_grind_ab.lens_exp_registry.service import LensExperimentRegistry
 from lens_grind_ab.lens_guard_eval.service import evaluate_cohort_guardrails
 from lens_grind_ab.optical_store import OpticalWalStore
 from lens_grind_ab.prism_fault_breaker.contracts import PrismTelemetrySample
+from lens_grind_ab.prism_fault_breaker.robust_contracts import RobustBreakerConfig
+from lens_grind_ab.prism_fault_breaker.robust_service import (
+    RobustPrismFaultBreaker,
+    replay_telemetry_stream,
+)
 from lens_grind_ab.prism_fault_breaker.service import PrismFaultBreaker
 from lens_grind_ab.rx_uplift_eval.contracts import CentroidStats
 from lens_grind_ab.rx_uplift_eval.service import score_rx_uplift
@@ -66,6 +71,11 @@ class OpticalDispatchEngine:
             baseline_recipe_id=str(
                 self.policy.get("baseline_recipe_id", "wheel_cn_diamond_safe_v1")
             ),
+        )
+        self.robust_breaker = RobustPrismFaultBreaker(
+            store=self.store,
+            config=RobustBreakerConfig.from_policy(self.policy),
+            eps=float(self.policy.get("variance_eps", 1e-9)),
         )
         self.ledger = EdgerAbLedger(self.store, code_version=self.code_version)
         self.centroid = CentroidStats.from_dict(self.policy.get("centroid_stats", {}))
@@ -140,6 +150,46 @@ class OpticalDispatchEngine:
             "uplift": uplift.to_dict(),
             "storage_degraded": self.store.degraded,
         }
+
+    def inspect_telemetry_robust(
+        self,
+        telemetry_samples: list[PrismTelemetrySample],
+        layer_id: str = "wheel_rough_grind_domain",
+        arm: str | None = None,
+    ) -> dict[str, Any]:
+        """Spike-resistant quality-gate entry; its verdicts are the reroute basis.
+
+        Without ``arm`` the stream is replayed as isolated per-arm verdicts (a bad probe in
+        one experiment group cannot affect another). With ``arm`` the CAS-guarded verdict is
+        persisted and, when tripped, the registry rotates the config hash so downstream orders
+        are rerouted onto the baseline recipe through the existing cache-invalidation chain.
+        """
+        _, config_hash = self.ensure_seed_edition()
+        if arm is None:
+            verdicts = replay_telemetry_stream(
+                samples=telemetry_samples,
+                layer_id=layer_id,
+                config_hash=config_hash,
+                config=self.robust_breaker.config,
+                eps=self.robust_breaker.eps,
+            )
+            return {
+                arm_name: verdict.to_dict()
+                for arm_name, verdict in sorted(verdicts.items())
+            }
+        verdict = self.robust_breaker.evaluate_and_record(
+            layer_id=layer_id,
+            arm=arm,
+            samples=telemetry_samples,
+            config_hash=config_hash,
+        )
+        if verdict.tripped:
+            self.registry.apply_breaker_override(
+                edition_id=self.ensure_seed_edition()[0].edition_id,
+                layer_id=verdict.layer_id,
+                fallback_recipe=verdict.active_recipe,
+            )
+        return verdict.to_dict()
 
     def run_demo_suite(self) -> dict[str, Any]:
         """Run end-to-end pipeline over bundled normal sample orders and telemetry."""

@@ -30,6 +30,11 @@ from lens_grind_ab.prism_fault_breaker.contracts import (
     PrismTelemetrySample,
     StaleBreakerStateError,
 )
+from lens_grind_ab.prism_fault_breaker.robust_contracts import RobustBreakerConfig
+from lens_grind_ab.prism_fault_breaker.robust_service import (
+    RobustPrismFaultBreaker,
+    replay_telemetry_stream,
+)
 from lens_grind_ab.rx_uplift_eval.contracts import UpliftInputError
 from lens_grind_ab.rx_uplift_eval.service import score_rx_uplift
 
@@ -40,6 +45,7 @@ REGISTERED_ROUTES = (
     {"method": "POST", "path": "/api/edger/allocate", "summary": "Allocate progressive lens order"},
     {"method": "POST", "path": "/api/srm/probe", "summary": "Run chi-square SRM probe"},
     {"method": "POST", "path": "/api/breaker/evaluate", "summary": "Evaluate prism fault breaker"},
+    {"method": "POST", "path": "/api/breaker/robust-evaluate", "summary": "Spike-resistant arm-isolated quality gate"},
     {"method": "POST", "path": "/api/uplift/calibrate", "summary": "Score calibrated uplift and OOD"},
     {"method": "GET", "path": "/api/ledger/export", "summary": "Read persisted routing receipts"},
     {"method": "POST", "path": "/api/guard/report", "summary": "Evaluate cohort guard metrics"},
@@ -114,6 +120,45 @@ def dispatch(
                     fallback_recipe=decision.active_recipe,
                 )
             return HTTPStatus.OK, {"status": "ok", "result": decision.to_dict()}
+
+        if clean_method == "POST" and parsed_path == "/api/breaker/robust-evaluate":
+            edition, config_hash = engine.ensure_seed_edition()
+            samples = [
+                PrismTelemetrySample.from_dict(item)
+                for item in body.get("samples", ())
+            ]
+            layer_id = str(body.get("layer_id", "wheel_rough_grind_domain"))
+            config = RobustBreakerConfig.from_policy(engine.policy)
+            if "arm" in body and body["arm"]:
+                # Single-arm mode persists the CAS-guarded verdict and rotates the config hash
+                # when the breaker trips, exactly like the legacy inspection entry point.
+                arm = str(body["arm"])
+                robust_breaker = RobustPrismFaultBreaker(engine.store, config=config)
+                verdict = robust_breaker.evaluate_and_record(
+                    layer_id=layer_id,
+                    arm=arm,
+                    samples=samples,
+                    config_hash=str(body.get("config_hash", config_hash)),
+                    expected_revision=body.get("expected_revision"),
+                )
+                if verdict.tripped:
+                    engine.registry.apply_breaker_override(
+                        edition_id=edition.edition_id,
+                        layer_id=verdict.layer_id,
+                        fallback_recipe=verdict.active_recipe,
+                    )
+                return HTTPStatus.OK, {"status": "ok", "result": verdict.to_dict()}
+            # Multi-arm replay: one isolated verdict per experiment group, no persistence.
+            verdicts = replay_telemetry_stream(
+                samples=samples,
+                layer_id=layer_id,
+                config_hash=str(body.get("config_hash", config_hash)),
+                config=config,
+            )
+            return HTTPStatus.OK, {
+                "status": "ok",
+                "result": {arm: verdict.to_dict() for arm, verdict in sorted(verdicts.items())},
+            }
 
         if clean_method == "POST" and parsed_path == "/api/uplift/calibrate":
             order = normalize_lens_order(body)
